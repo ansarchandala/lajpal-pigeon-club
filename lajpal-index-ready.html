@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAJPAL PIGEON CLUB</title>
+
+<style>
+:root{font-family:Arial,"Noto Sans Arabic",sans-serif;color:#17231b;background:#f2f6f2}*{box-sizing:border-box}body{margin:0;line-height:1.55}.header{background:#176334;color:#fff;text-align:center;padding:28px 16px 24px}.header h1{font-size:clamp(25px,6vw,40px);margin:0 0 8px}.header p{font-size:18px;margin:8px}.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:900px;margin:22px auto 16px}.gallery img{width:100%;height:125px;object-fit:cover;border:3px solid white;border-radius:14px}.contact{background:#ffd21c;color:#161616;font-weight:700;font-size:18px;padding:12px;border-radius:14px;max-width:950px;margin:14px auto 0}.container{max-width:1000px;margin:24px auto;padding:0 14px}.card{background:white;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 3px 14px #00000012}.card h2{margin-top:0;color:#155d32}label{display:block;font-weight:700;margin:14px 0 6px}input,select{width:100%;padding:13px;border:1px solid #c9d2cc;border-radius:10px;font-size:16px;background:#fff;margin:5px 0 12px}button{cursor:pointer}.btn{border:0;border-radius:10px;background:#176334;color:#fff;font-size:16px;font-weight:700;padding:12px 18px;margin:6px 4px 8px 0}.btn.red{background:#b42318}hr{border:0;border-top:1px solid #e1e7e2;margin:24px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{border:1px solid #dce4de;padding:10px;text-align:center}th{background:#176334;color:white}.done{background:#e8f7ed}.pending{background:#fff8e5}.entry-card{border:1px solid #dce4de;border-radius:12px;padding:14px;margin:14px 0}.pigeon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}footer{text-align:center;background:#123f25;color:white;padding:22px}#message{font-weight:700;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:600px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery img{height:115px}.card{padding:16px}.contact{font-size:15px}}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>🕊️ LAJPAL PIGEON CLUB</h1>
+    <p id="tournamentMeta">Live Pigeon Tournament Results</p>
+
+    <div id="gallery" class="gallery"></div>
+
+    <div id="contactLine" class="contact">
+        LAJPAL PIGEON CLUB
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- PUBLIC RESULTS -->
+    <section class="card">
+        <h2>🏆 Tournament Results</h2>
+
+        <label>ٹورنامنٹ منتخب کریں</label>
+        <select id="tourSelect">
+            <option value="">Tournament Loading...</option>
+        </select>
+
+        <label>دن منتخب کریں</label>
+        <select id="daySelect"></select>
+
+        <div id="results">
+            نتائج لوڈ ہو رہے ہیں...
+        </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="card" id="loginBox">
+
+        <h2>🔐 ADMIN / HELPER LOGIN</h2>
+
+        <input
+            id="email"
+            type="email"
+            placeholder="Email Address"
+        >
+
+        <input
+            id="password"
+            type="password"
+            placeholder="Password"
+        >
+
+        <button id="loginBtn" class="btn">
+            LOGIN
+        </button>
+
+    </section>
+
+    <!-- MANAGEMENT PANEL -->
+    <section class="card" id="adminArea" hidden>
+
+        <h2>⚙️ Management Panel</h2>
+
+        <p id="authState"></p>
+        <p id="roleLabel"></p>
+
+        <button id="logoutBtn" class="btn red">
+            LOGOUT
+        </button>
+
+        <!-- MAIN ADMIN -->
+        <div id="mainAdminTools" hidden>
+
+            <hr>
+
+            <h3>🏆 نیا ٹورنامنٹ بنائیں</h3>
+
+            <input
+                id="newTourName"
+                placeholder="Tournament Name"
+            >
+
+            <input
+                id="newTourStart"
+                type="date"
+            >
+
+            <button id="createTourBtn" class="btn">
+                Tournament بنائیں
+            </button>
+
+            <hr>
+
+            <h3>🖼️ چار تصاویر تبدیل کریں</h3>
+
+            <input id="photo1" placeholder="Photo 1 URL">
+            <input id="photo2" placeholder="Photo 2 URL">
+            <input id="photo3" placeholder="Photo 3 URL">
+            <input id="photo4" placeholder="Photo 4 URL">
+
+            <input
+                id="contactInput"
+                placeholder="Contact Numbers"
+            >
+
+            <button id="saveBrandBtn" class="btn">
+                تصاویر اور رابطہ محفوظ کریں
+            </button>
+
+            <hr>
+
+            <h3>👥 Admin اور Helper شامل کریں</h3>
+
+            <input
+                id="assignEmail"
+                type="email"
+                placeholder="User Email"
+            >
+
+            <select id="assignRole">
+                <option value="subadmin">Sub Admin</option>
+                <option value="helper">Helper</option>
+            </select>
+
+            <button id="assignBtn" class="btn">
+                ذمہ داری دیں
+            </button>
+
+        </div>
+
+        <!-- DAY MANAGEMENT -->
+        <div id="dayTools">
+
+            <hr>
+
+            <h3>📅 نیا دن شامل کریں</h3>
+
+            <input
+                id="newDayLabel"
+                placeholder="مثلاً 1 April"
+            >
+
+            <input
+                id="newDayDate"
+                type="date"
+            >
+
+            <label>کبوتر اڑنے کا وقت</label>
+
+            <input
+                id="dayStart"
+                type="time"
+                value="06:00"
+            >
+
+            <button id="addDayBtn" class="btn">
+                + نیا دن شامل کریں
+            </button>
+
+            <hr>
+
+            <h3>➕ نیا کبوترباز شامل کریں</h3>
+
+            <input
+                id="playerName"
+                placeholder="کبوترباز کا نام"
+            >
+
+            <input
+                id="pigeonCount"
+                type="number"
+                min="1"
+                value="5"
+                placeholder="کبوتروں کی تعداد"
+            >
+
+            <button id="addPlayerBtn" class="btn">
+                کبوترباز شامل کریں
+            </button>
+
+        </div>
+
+        <hr>
+
+        <h3>🕒 کبوتروں کے بیٹھنے کا وقت</h3>
+
+        <div id="entryList"></div>
+
+        <p id="message"></p>
+
+    </section>
+
+</main>
+
+<footer>
+    <h3>🕊️ LAJPAL PIGEON CLUB</h3>
+    <p>Live Pigeon Tournament Results</p>
+</footer>
+
+<script>
+// LAJPAL PIGEON CLUB — app.js
+// 1) Replace the two Supabase placeholders below with your project's URL and anon/public key.
+// 2) Do NOT put the Supabase service-role key in this file.
+
+const SUPABASE_URL = "https://kgcremcsalbtlrzwqqgp.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtnY3JlbWNzYWxidGxyendxcWdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDQxNTcsImV4cCI6MjExMjIyMDE1N30.n8-QBAsY5bOD9AvEw2O3Bse7Qddp_ZQWS77Cb4fgkP0";
+
+const supabaseReady =
+  !SUPABASE_URL.includes("YOUR_") &&
+  !SUPABASE_ANON_KEY.includes("YOUR_");
+
+const db = supabaseReady
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+let currentUser = null;
+let profile = null;
+let activeRole = null; // main_admin, subadmin, helper, or null
+let tournaments = [];
+let days = [];
+let players = [];
+let pigeons = [];
+let selectedTournament = null;
+let selectedDay = null;
+let liveRefreshTimer = null;
+
+const $ = (id) => document.getElementById(id);
+
+function showMessage(message, isError = false) {
+  const box = $("message");
+  if (!box) return;
+  box.textContent = message;
+  box.style.color = isError ? "#b42318" : "#16733b";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function minutesOf(timeValue) {
+  if (!timeValue) return null;
+  const parts = String(timeValue).split(":");
+  const hours = Number(parts[0]);
+  const minutes = Number(parts[1]);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
+  return hours * 60 + minutes;
+}
+
+function flightMinutes(startTime, landingTime) {
+  const start = minutesOf(startTime);
+  const landing = minutesOf(landingTime);
+  if (start === null || landing === null) return 0;
+
+  // If a pigeon lands after midnight, count the time across midnight.
+  let result = landing - start;
+  if (result < 0) result += 24 * 60;
+  return result;
+}
+
+function formatDuration(totalMinutes) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours} گھنٹے ${minutes} منٹ`;
+}
+
+function selectedDayRecord() {
+  return days.find((day) => day.id === selectedDay) || null;
+}
+
+function canManageDay() {
+  return activeRole === "main_admin" || activeRole === "subadmin";
+}
+
+function canEnterTimes() {
+  return ["main_admin", "subadmin", "helper"].includes(activeRole);
+}
+
+async function resolveActiveRole() {
+  activeRole = null;
+
+  if (!currentUser) return;
+
+  // Main Admin has full access to every tournament.
+  if (profile?.role === "main_admin") {
+    activeRole = "main_admin";
+    return;
+  }
+
+  // Other users receive permissions separately for each tournament.
+  if (!selectedTournament) return;
+
+  const { data, error } = await db
+    .from("tournament_assignments")
+    .select("role")
+    .eq("tournament_id", selectedTournament)
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not check tournament assignment:", error.message);
+    return;
+  }
+
+  activeRole = data?.role || null;
+}
+
+function updatePermissionView() {
+  const signedIn = Boolean(currentUser);
+
+  $("loginBox").hidden = signedIn;
+  $("adminArea").hidden = !signedIn;
+
+  $("authState").textContent = signedIn
+    ? `لاگ اِن: ${currentUser.email || ""}`
+    : "Public View";
+
+  const roleNames = {
+    main_admin: "Main Admin",
+    subadmin: "Sub-admin",
+    helper: "Helper"
+  };
+
+  $("roleLabel").textContent = signedIn
+    ? (roleNames[activeRole] || "اس ٹورنامنٹ کے لیے اجازت نہیں دی گئی")
+    : "";
+
+  $("mainAdminTools").hidden = activeRole !== "main_admin";
+  $("dayTools").hidden = !canManageDay();
+
+  renderEntries();
+}
+
+async function loadBrandSettings() {
+  if (!db) return;
+
+  const { data, error } = await db
+    .from("club_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) {
+    console.warn("Club settings:", error.message);
+    return;
+  }
+
+  const imageUrls = Array.isArray(data?.photo_urls)
+    ? data.photo_urls
+    : [];
+
+  $("gallery").innerHTML = [0, 1, 2, 3].map((index) => {
+    const url = imageUrls[index];
+    return url
+      ? `<img src="${escapeHtml(url)}" alt="Club photo ${index + 1}">`
+      : "";
+  }).join("");
+
+  $("contactLine").textContent =
+    data?.contact_text || "LAJPAL PIGEON CLUB";
+
+  if (activeRole === "main_admin") {
+    $("photo1").value = imageUrls[0] || "";
+    $("photo2").value = imageUrls[1] || "";
+    $("photo3").value = imageUrls[2] || "";
+    $("photo4").value = imageUrls[3] || "";
+    $("contactInput").value = data?.contact_text || "";
+  }
+}
+
+async function loadTournaments() {
+  const { data, error } = await db
+    .from("tournaments")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    showMessage(`ٹورنامنٹ لوڈ نہیں ہوئے: ${error.message}`, true);
+    return;
+  }
+
+  tournaments = data || [];
+
+  $("tourSelect").innerHTML = tournaments.length
+    ? tournaments.map((tour) =>
+        `<option value="${tour.id}">${escapeHtml(tour.name)}</option>`
+      ).join("")
+    : '<option value="">ابھی کوئی ٹورنامنٹ نہیں</option>';
+
+  if (!tournaments.some((tour) => tour.id === selectedTournament)) {
+    selectedTournament = tournaments[0]?.id || null;
+  }
+
+  $("tourSelect").value = selectedTournament || "";
+  await loadDays();
+}
+
+async function loadDays() {
+  if (!selectedTournament) {
+    days = [];
+    selectedDay = null;
+    $("daySelect").innerHTML = "";
+    $("tournamentMeta").textContent = "ابھی کوئی ٹورنامنٹ موجود نہیں";
+    $("results").innerHTML = "<p>ابھی کوئی ٹورنامنٹ موجود نہیں۔</p>";
+    players = [];
+    pigeons = [];
+    await resolveActiveRole();
+    updatePermissionView();
+    return;
+  }
+
+  const { data, error } = await db
+    .from("tournament_days")
+    .select("*")
+    .eq("tournament_id", selectedTournament)
+    .order("day_order", { ascending: true });
+
+  if (error) {
+    showMessage(`دن لوڈ نہیں ہوئے: ${error.message}`, true);
+    return;
+  }
+
+  days = data || [];
+
+  if (!days.some((day) => day.id === selectedDay)) {
+    selectedDay = days[0]?.id || null;
+  }
+
+  $("daySelect").innerHTML = days.length
+    ? days.map((day) =>
+        `<option value="${day.id}">${escapeHtml(day.label)}</option>`
+      ).join("")
+    : '<option value="">ابھی کوئی دن شامل نہیں</option>';
+
+  $("daySelect").value = selectedDay || "";
+
+  await resolveActiveRole();
+  updatePermissionView();
+  await refreshResults();
+}
+
+async function refreshResults() {
+  if (!selectedDay) {
+    players = [];
+    pigeons = [];
+    $("tournamentMeta").textContent = "اس ٹورنامنٹ میں ابھی کوئی دن شامل نہیں";
+    $("results").innerHTML = "<p>ایڈمن ابھی دن شامل کرے گا۔</p>";
+    renderEntries();
+    return;
+  }
+
+  const [playersResult, pigeonsResult] = await Promise.all([
+    db.from("players").select("*").eq("day_id", selectedDay),
+    db.from("pigeons").select("*").eq("day_id", selectedDay)
+  ]);
+
+  if (playersResult.error || pigeonsResult.error) {
+    const error = playersResult.error || pigeonsResult.error;
+    showMessage(`رزلٹ لوڈ نہیں ہوا: ${error.message}`, true);
+    return;
+  }
+
+  players = playersResult.data || [];
+  pigeons = pigeonsResult.data || [];
+
+  renderPublicResults();
+  renderEntries();
+}
+
+function buildPlayerRows() {
+  const day = selectedDayRecord();
+  if (!day) return [];
+
+  return players.map((player) => {
+    const birds = pigeons.filter((bird) => bird.player_id === player.id);
+    const completed = birds.filter((bird) => Boolean(bird.landing_time)).length;
+    const total = birds.reduce((sum, bird) =>
+      sum + flightMinutes(day.start_time, bird.landing_time), 0);
+
+    return {
+      ...player,
+      birds,
+      completed,
+      total,
+      allLanded: birds.length > 0 && completed === birds.length
+    };
+  }).sort((a, b) => b.total - a.total);
+}
+
+function renderPublicResults() {
+  const day = selectedDayRecord();
+  const tour = tournaments.find((item) => item.id === selectedTournament);
+
+  if (!day) {
+    $("results").innerHTML = "<p>اس دن کا رزلٹ دستیاب نہیں۔</p>";
+    return;
+  }
+
+  $("tournamentMeta").textContent =
+    `${tour?.name || ""} | ${day.label} | Start ${String(day.start_time).slice(0, 5)}`;
+
+  const rows = buildPlayerRows();
+
+  let html = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>نمبر</th>
+            <th>کبوترباز</th>
+            <th>کبوتروں کی تعداد</th>
+            <th>بیٹھنے کے اوقات</th>
+            <th>مجموعی وقت</th>
+            <th>حالت</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  if (!rows.length) {
+    html += '<tr><td colspan="6">اس دن ابھی کوئی کبوترباز شامل نہیں۔</td></tr>';
+  }
+
+  rows.forEach((row, index) => {
+    const times = row.birds.map((bird, birdIndex) =>
+      `کبوتر ${birdIndex + 1}: ${bird.landing_time || "ابھی نہیں بیٹھا"}`
+    ).join("<br>");
+
+    html += `
+      <tr class="${row.allLanded ? "done" : "pending"}">
+        <td>${index + 1}</td>
+        <td><strong>${escapeHtml(row.name)}</strong></td>
+        <td>${row.birds.length}</td>
+        <td>${times || "—"}</td>
+        <td><strong>${formatDuration(row.total)}</strong></td>
+        <td>${row.allLanded ? "CLEAR" : `${row.birds.length - row.completed} باقی`}</td>
+      </tr>
+    `;
+  });
+
+  html += "</tbody></table></div>";
+  $("results").innerHTML = html;
+}
+
+function renderEntries() {
+  const list = $("entryList");
+
+  if (!currentUser || !canEnterTimes()) {
+    list.innerHTML = "";
+    return;
+  }
+
+  if (!selectedDay) {
+    list.innerHTML = "<p>اس ٹورنامنٹ میں ابھی دن شامل نہیں۔</p>";
+    return;
+  }
+
+  let html = "";
+
+  players.forEach((player) => {
+    const birds = pigeons.filter((bird) => bird.player_id === player.id);
+
+    html += `
+      <div class="entry-card">
+        <h4>${escapeHtml(player.name)} — ${birds.length} کبوتر</h4>
+        <div class="pigeon-grid">
+          ${birds.map((bird, index) => `
+            <label>
+              کبوتر ${index + 1}
+              <input
+                type="time"
+                value="${bird.landing_time || ""}"
+                data-pigeon-id="${bird.id}"
+                class="landing-time-input"
+              >
+            </label>
+          `).join("")}
+        </div>
+        ${canManageDay() ? `
+          <button
+            type="button"
+            class="btn red delete-player-button"
+            data-player-id="${player.id}"
+          >یہ کبوترباز حذف کریں</button>
+        ` : ""}
+      </div>
+    `;
+  });
+
+  list.innerHTML = html || "<p>ابھی کوئی کبوترباز شامل نہیں۔</p>";
+
+  list.querySelectorAll(".landing-time-input").forEach((input) => {
+    input.addEventListener("change", async () => {
+      const { error } = await db
+        .from("pigeons")
+        .update({ landing_time: input.value || null })
+        .eq("id", input.dataset.pigeonId);
+
+      if (error) {
+        showMessage(`وقت محفوظ نہیں ہوا: ${error.message}`, true);
+      } else {
+        showMessage("کبوتر کا وقت محفوظ ہوگیا۔");
+        await refreshResults();
+      }
+    });
+  });
+
+  list.querySelectorAll(".delete-player-button").forEach((button) => {
+    button.addEventListener("click", async () => {
+      if (!canManageDay()) return;
+
+      const confirmed = window.confirm(
+        "کیا اس کبوترباز اور اس کے تمام کبوتروں کو حذف کرنا ہے؟"
+      );
+      if (!confirmed) return;
+
+      const { error } = await db
+        .from("players")
+        .delete()
+        .eq("id", button.dataset.playerId);
+
+      if (error) {
+        showMessage(`حذف نہیں ہوا: ${error.message}`, true);
+      } else {
+        showMessage("کبوترباز حذف ہوگیا۔");
+        await refreshResults();
+      }
+    });
+  });
+}
+
+async function refreshAuth() {
+  const { data, error } = await db.auth.getUser();
+
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+
+  currentUser = data.user || null;
+  profile = null;
+
+  if (currentUser) {
+    const result = await db
+      .from("profiles")
+      .select("*")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+    if (result.error) {
+      console.warn("Profile lookup:", result.error.message);
+    } else {
+      profile = result.data;
+    }
+  }
+
+  await resolveActiveRole();
+  updatePermissionView();
+  await loadBrandSettings();
+}
+
+async function login() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    showMessage("Email اور Password درج کریں۔", true);
+    return;
+  }
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    showMessage(`لاگ اِن نہیں ہوا: ${error.message}`, true);
+    return;
+  }
+
+  showMessage("لاگ اِن کامیاب ہوگیا۔");
+  await refreshAuth();
+  await refreshResults();
+}
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+
+  currentUser = null;
+  profile = null;
+  activeRole = null;
+  updatePermissionView();
+  showMessage("آپ لاگ آؤٹ ہوگئے ہیں۔");
+}
+
+async function createTournament() {
+  if (activeRole !== "main_admin") return;
+
+  const name = $("newTourName").value.trim();
+  if (!name) {
+    showMessage("ٹورنامنٹ کا نام لکھیں۔", true);
+    return;
+  }
+
+  const { data, error } = await db
+    .from("tournaments")
+    .insert({
+      name,
+      start_date: $("newTourStart").value || null,
+      created_by: currentUser.id
+    })
+    .select()
+    .single();
+
+  if (error) {
+    showMessage(`ٹورنامنٹ نہیں بنا: ${error.message}`, true);
+    return;
+  }
+
+  selectedTournament = data.id;
+  selectedDay = null;
+  $("newTourName").value = "";
+  await loadTournaments();
+  showMessage("نیا ٹورنامنٹ بن گیا۔ اب اس میں دن شامل کریں۔");
+}
+
+async function addTournamentDay() {
+  if (!canManageDay()) return;
+
+  const label = $("newDayLabel").value.trim();
+  if (!label || !selectedTournament) {
+    showMessage("دن کا نام درج کریں اور ٹورنامنٹ منتخب کریں۔", true);
+    return;
+  }
+
+  const { error } = await db
+    .from("tournament_days")
+    .insert({
+      tournament_id: selectedTournament,
+      label,
+      day_date: $("newDayDate").value || null,
+      start_time: $("dayStart").value || "06:00"
+    });
+
+  if (error) {
+    showMessage(`دن شامل نہیں ہوا: ${error.message}`, true);
+    return;
+  }
+
+  $("newDayLabel").value = "";
+  selectedDay = null;
+  await loadDays();
+  showMessage("نیا دن شامل ہوگیا۔");
+}
+
+async function addPlayer() {
+  if (!canManageDay()) return;
+
+  const name = $("playerName").value.trim();
+  const count = Math.floor(Number($("pigeonCount").value));
+
+  if (!name || !selectedDay) {
+    showMessage("کبوترباز کا نام لکھیں اور دن منتخب کریں۔", true);
+    return;
+  }
+
+  if (!Number.isInteger(count) || count < 1 || count > 100) {
+    showMessage("کبوتروں کی تعداد 1 سے 100 کے درمیان درج کریں۔", true);
+    return;
+  }
+
+  const { data: player, error: playerError } = await db
+    .from("players")
+    .insert({ day_id: selectedDay, name })
+    .select()
+    .single();
+
+  if (playerError) {
+    showMessage(`کبوترباز شامل نہیں ہوا: ${playerError.message}`, true);
+    return;
+  }
+
+  const pigeonRows = Array.from({ length: count }, () => ({
+    day_id: selectedDay,
+    player_id: player.id,
+    landing_time: null
+  }));
+
+  const { error: pigeonError } = await db
+    .from("pigeons")
+    .insert(pigeonRows);
+
+  if (pigeonError) {
+    // Roll back the player row if its pigeon rows could not be created.
+    await db.from("players").delete().eq("id", player.id);
+    showMessage(`کبوتر شامل نہیں ہوئے: ${pigeonError.message}`, true);
+    return;
+  }
+
+  $("playerName").value = "";
+  await refreshResults();
+  showMessage("کبوترباز اور اس کے کبوتر شامل ہوگئے۔");
+}
+
+async function saveClubSettings() {
+  if (activeRole !== "main_admin") return;
+
+  const photoUrls = [
+    $("photo1").value.trim(),
+    $("photo2").value.trim(),
+    $("photo3").value.trim(),
+    $("photo4").value.trim()
+  ].filter(Boolean);
+
+  const { error } = await db
+    .from("club_settings")
+    .upsert({
+      id: 1,
+      photo_urls: photoUrls,
+      contact_text: $("contactInput").value.trim()
+    });
+
+  if (error) {
+    showMessage(`سیٹنگ محفوظ نہیں ہوئی: ${error.message}`, true);
+    return;
+  }
+
+  await loadBrandSettings();
+  showMessage("تصاویر کے لنکس اور رابطہ محفوظ ہوگئے۔");
+}
+
+async function assignTournamentRole() {
+  if (activeRole !== "main_admin") return;
+
+  const email = $("assignEmail").value.trim();
+  const role = $("assignRole").value;
+
+  if (!email || !selectedTournament) {
+    showMessage("Email درج کریں اور ٹورنامنٹ منتخب کریں۔", true);
+    return;
+  }
+
+  // This requires the Supabase Edge Function described in the setup guide.
+  const { data, error } = await db.functions.invoke(
+    "assign-tournament-role",
+    {
+      body: {
+        email,
+        role,
+        tournament_id: selectedTournament
+      }
+    }
+  );
+
+  if (error) {
+    showMessage(
+      `ذمہ داری نہیں دی گئی۔ پہلے متعلقہ Auth user اور Edge Function بنائیں: ${error.message}`,
+      true
+    );
+    return;
+  }
+
+  $("assignEmail").value = "";
+  showMessage(data?.message || "ٹورنامنٹ کی ذمہ داری دے دی گئی۔");
+}
+
+function scheduleLiveRefresh() {
+  window.clearTimeout(liveRefreshTimer);
+  liveRefreshTimer = window.setTimeout(async () => {
+    await loadTournaments();
+    await loadBrandSettings();
+  }, 350);
+}
+
+function setupRealtime() {
+  db.channel("lajpal-live-updates")
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "tournaments"
+    }, scheduleLiveRefresh)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "tournament_days"
+    }, scheduleLiveRefresh)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "players"
+    }, () => {
+      if (selectedDay) refreshResults();
+    })
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "pigeons"
+    }, () => {
+      if (selectedDay) refreshResults();
+    })
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "club_settings"
+    }, loadBrandSettings)
+    .subscribe();
+}
+
+async function startApp() {
+  if (!supabaseReady) {
+    $("tournamentMeta").textContent =
+      "Supabase setup pending — ابھی Live ڈیٹا کنیکٹ نہیں ہوا۔";
+    $("results").innerHTML =
+      "<p>ویب سائٹ کی فائلیں تیار ہیں۔ Live رزلٹ کے لیے Supabase Project URL اور anon key درکار ہیں۔</p>";
+    return;
+  }
+
+  $("tourSelect").addEventListener("change", async () => {
+    selectedTournament = $("tourSelect").value || null;
+    selectedDay = null;
+    await loadDays();
+  });
+
+  $("daySelect").addEventListener("change", async () => {
+    selectedDay = $("daySelect").value || null;
+    await refreshResults();
+  });
+
+  $("loginBtn").addEventListener("click", login);
+  $("logoutBtn").addEventListener("click", logout);
+  $("createTourBtn").addEventListener("click", createTournament);
+  $("addDayBtn").addEventListener("click", addTournamentDay);
+  $("addPlayerBtn").addEventListener("click", addPlayer);
+  $("saveBrandBtn").addEventListener("click", saveClubSettings);
+  $("assignBtn").addEventListener("click", assignTournamentRole);
+
+  await refreshAuth();
+  await loadTournaments();
+  setupRealtime();
+
+  db.auth.onAuthStateChange(async () => {
+    // Avoid running Supabase queries directly inside the auth callback.
+    window.setTimeout(async () => {
+      await refreshAuth();
+      await refreshResults();
+    }, 0);
+  });
+}
+
+startApp();
+
+</script>
+
+</body>
+</html>
