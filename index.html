@@ -6,7 +6,7 @@
 <title>LAJPAL PIGEON CLUB</title>
 
 <style>
-:root{font-family:Arial,"Noto Sans Arabic",sans-serif;color:#17231b;background:#f2f6f2}*{box-sizing:border-box}body{margin:0;line-height:1.55}.header{background:#176334;color:#fff;text-align:center;padding:28px 16px 24px}.header h1{font-size:clamp(25px,6vw,40px);margin:0 0 8px}.header p{font-size:18px;margin:8px}.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:900px;margin:22px auto 16px}.gallery img{width:100%;height:125px;object-fit:cover;border:3px solid white;border-radius:14px}.contact{background:#ffd21c;color:#161616;font-weight:700;font-size:18px;padding:12px;border-radius:14px;max-width:950px;margin:14px auto 0}.container{max-width:1000px;margin:24px auto;padding:0 14px}.card{background:white;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 3px 14px #00000012}.card h2{margin-top:0;color:#155d32}label{display:block;font-weight:700;margin:14px 0 6px}input,select{width:100%;padding:13px;border:1px solid #c9d2cc;border-radius:10px;font-size:16px;background:#fff;margin:5px 0 12px}button{cursor:pointer}.btn{border:0;border-radius:10px;background:#176334;color:#fff;font-size:16px;font-weight:700;padding:12px 18px;margin:6px 4px 8px 0}.btn.red{background:#b42318}hr{border:0;border-top:1px solid #e1e7e2;margin:24px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px;direction:rtl}th,td{border:1px solid #dce4de;padding:10px;text-align:center;white-space:nowrap}th{background:#176334;color:white}.done{background:#e8f7ed}.pending{background:#fff8e5}.entry-card{border:1px solid #dce4de;border-radius:12px;padding:14px;margin:14px 0}.pigeon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}footer{text-align:center;background:#123f25;color:white;padding:22px}#message{font-weight:700;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:600px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery img{height:115px}.card{padding:16px}.contact{font-size:15px}}
+:root{font-family:Arial,"Noto Sans Arabic",sans-serif;color:#17231b;background:#f2f6f2}*{box-sizing:border-box}body{margin:0;line-height:1.55}.header{background:#176334;color:#fff;text-align:center;padding:28px 16px 24px}.header h1{font-size:clamp(25px,6vw,40px);margin:0 0 8px}.header p{font-size:18px;margin:8px}.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:900px;margin:22px auto 16px}.gallery img{width:100%;height:125px;object-fit:cover;border:3px solid white;border-radius:14px}.contact{background:#ffd21c;color:#161616;font-weight:700;font-size:18px;padding:12px;border-radius:14px;max-width:950px;margin:14px auto 0;white-space:pre-line}.container{max-width:1000px;margin:24px auto;padding:0 14px}.card{background:white;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 3px 14px #00000012}.card h2{margin-top:0;color:#155d32}label{display:block;font-weight:700;margin:14px 0 6px}input,select,textarea{width:100%;padding:13px;border:1px solid #c9d2cc;border-radius:10px;font-size:16px;background:#fff;margin:5px 0 12px;font-family:inherit}textarea{resize:vertical}button{cursor:pointer}.btn{border:0;border-radius:10px;background:#176334;color:#fff;font-size:16px;font-weight:700;padding:12px 18px;margin:6px 4px 8px 0}.btn.red{background:#b42318}hr{border:0;border-top:1px solid #e1e7e2;margin:24px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{border:1px solid #dce4de;padding:10px;text-align:center}th{background:#176334;color:white}.done{background:#e8f7ed}.pending{background:#fff8e5}.entry-card{border:1px solid #dce4de;border-radius:12px;padding:14px;margin:14px 0}.pigeon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}footer{text-align:center;background:#123f25;color:white;padding:22px}#message{font-weight:700;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:600px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery img{height:115px}.card{padding:16px}.contact{font-size:15px}}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -100,9 +100,6 @@
                 Tournament بنائیں
             </button>
 
-            <h3>🗂️ موجودہ ٹورنامنٹس</h3>
-            <div id="tournamentManagementList"></div>
-
             <hr>
 
             <h3>🖼️ چار تصاویر تبدیل کریں</h3>
@@ -112,10 +109,12 @@
             <input id="photo3" placeholder="Photo 3 URL">
             <input id="photo4" placeholder="Photo 4 URL">
 
-            <input
+            <label for="contactInput">رابطہ، موبائل نمبر اور کلب کا پتہ</label>
+            <textarea
                 id="contactInput"
-                placeholder="Contact Numbers"
-            >
+                rows="4"
+                placeholder="ٹیلی فون: 03xx-xxxxxxx&#10;واٹس ایپ: 03xx-xxxxxxx&#10;کلب کا پتہ: مکمل پتہ لکھیں"
+            ></textarea>
 
             <button id="saveBrandBtn" class="btn">
                 تصاویر اور رابطہ محفوظ کریں
@@ -347,7 +346,6 @@ function updatePermissionView() {
   $("mainAdminTools").hidden = activeRole !== "main_admin";
   $("dayTools").hidden = !canManageDay();
 
-  renderTournamentManagement();
   renderEntries();
 }
 
@@ -400,7 +398,6 @@ async function loadTournaments() {
   }
 
   tournaments = data || [];
-  renderTournamentManagement();
 
   $("tourSelect").innerHTML = tournaments.length
     ? tournaments.map((tour) =>
@@ -414,122 +411,6 @@ async function loadTournaments() {
 
   $("tourSelect").value = selectedTournament || "";
   await loadDays();
-}
-
-function renderTournamentManagement() {
-  const box = $("tournamentManagementList");
-  if (!box) return;
-
-  if (activeRole !== "main_admin") {
-    box.innerHTML = "";
-    return;
-  }
-
-  if (!tournaments.length) {
-    box.innerHTML = "<p>ابھی کوئی ٹورنامنٹ موجود نہیں۔</p>";
-    return;
-  }
-
-  box.innerHTML = tournaments.map((tour) => `
-    <div class="entry-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <strong>${escapeHtml(tour.name)}</strong>
-      <button type="button" class="btn red delete-tournament-button"
-        data-tournament-id="${escapeHtml(tour.id)}">
-        🗑️ ٹورنامنٹ حذف کریں
-      </button>
-    </div>
-  `).join("");
-
-  box.querySelectorAll(".delete-tournament-button").forEach((button) => {
-    button.addEventListener("click", () => deleteTournament(button.dataset.tournamentId));
-  });
-}
-
-async function deleteTournament(tournamentId) {
-  if (activeRole !== "main_admin" || !tournamentId) return;
-
-  const tournament = tournaments.find((item) => String(item.id) === String(tournamentId));
-  const name = tournament?.name || "یہ ٹورنامنٹ";
-
-  const confirmed = window.confirm(
-    `کیا آپ واقعی "${name}" اور اس کے تمام دن، کبوترباز، کبوتر اور نتائج مستقل طور پر حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہوگا۔`
-  );
-  if (!confirmed) return;
-
-  showMessage("ٹورنامنٹ اور اس کا ڈیٹا حذف کیا جا رہا ہے…");
-
-  // Delete dependent records first to avoid foreign-key conflicts.
-  const { data: dayRows, error: dayFetchError } = await db
-    .from("tournament_days")
-    .select("id")
-    .eq("tournament_id", tournamentId);
-
-  if (dayFetchError) {
-    showMessage(`ٹورنامنٹ کے دن حاصل نہیں ہو سکے: ${dayFetchError.message}`, true);
-    return;
-  }
-
-  const dayIds = (dayRows || []).map((day) => day.id);
-
-  if (dayIds.length) {
-    const { error: pigeonsError } = await db
-      .from("pigeons")
-      .delete()
-      .in("day_id", dayIds);
-
-    if (pigeonsError) {
-      showMessage(`کبوتروں کا ریکارڈ حذف نہیں ہوا: ${pigeonsError.message}`, true);
-      return;
-    }
-
-    const { error: playersError } = await db
-      .from("players")
-      .delete()
-      .in("day_id", dayIds);
-
-    if (playersError) {
-      showMessage(`کبوتربازوں کا ریکارڈ حذف نہیں ہوا: ${playersError.message}`, true);
-      return;
-    }
-  }
-
-  const { error: assignmentsError } = await db
-    .from("tournament_assignments")
-    .delete()
-    .eq("tournament_id", tournamentId);
-
-  if (assignmentsError) {
-    showMessage(`ٹورنامنٹ کی ذمہ داریاں حذف نہیں ہوئیں: ${assignmentsError.message}`, true);
-    return;
-  }
-
-  const { error: daysError } = await db
-    .from("tournament_days")
-    .delete()
-    .eq("tournament_id", tournamentId);
-
-  if (daysError) {
-    showMessage(`ٹورنامنٹ کے دن حذف نہیں ہوئے: ${daysError.message}`, true);
-    return;
-  }
-
-  const { error: tournamentError } = await db
-    .from("tournaments")
-    .delete()
-    .eq("id", tournamentId);
-
-  if (tournamentError) {
-    showMessage(`ٹورنامنٹ حذف نہیں ہوا: ${tournamentError.message}`, true);
-    return;
-  }
-
-  if (String(selectedTournament) === String(tournamentId)) {
-    selectedTournament = null;
-    selectedDay = null;
-  }
-
-  await loadTournaments();
-  showMessage(`"${name}" اور اس کا متعلقہ ڈیٹا حذف ہوگیا۔`);
 }
 
 async function loadDays() {
@@ -637,40 +518,40 @@ function renderPublicResults() {
     `${tour?.name || ""} | ${day.label} | Start ${String(day.start_time).slice(0, 5)}`;
 
   const rows = buildPlayerRows();
-  const maxBirds = rows.reduce((max, row) => Math.max(max, row.birds.length), 0);
 
-  // Spreadsheet-style layout: player names at the right, pigeon numbers
-  // across the top from right to left, and total flight time at the left.
   let html = `
-    <div class="table-wrap" dir="rtl">
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
+            <th>نمبر</th>
             <th>کبوترباز</th>
-            ${Array.from({ length: maxBirds }, (_, i) => `<th>${i + 1}</th>`).join("")}
-            <th>ٹوٹل گھنٹے</th>
-            <th>باقی کبوتر</th>
+            <th>کبوتروں کی تعداد</th>
+            <th>بیٹھنے کے اوقات</th>
+            <th>مجموعی وقت</th>
+            <th>حالت</th>
           </tr>
         </thead>
         <tbody>
   `;
 
   if (!rows.length) {
-    html += `<tr><td colspan="${maxBirds + 3}">اس دن ابھی کوئی کبوترباز شامل نہیں۔</td></tr>`;
+    html += '<tr><td colspan="6">اس دن ابھی کوئی کبوترباز شامل نہیں۔</td></tr>';
   }
 
-  rows.forEach((row) => {
-    const birdCells = Array.from({ length: maxBirds }, (_, index) => {
-      const bird = row.birds[index];
-      return `<td>${bird?.landing_time ? escapeHtml(String(bird.landing_time).slice(0, 5)) : "—"}</td>`;
-    }).join("");
+  rows.forEach((row, index) => {
+    const times = row.birds.map((bird, birdIndex) =>
+      `کبوتر ${birdIndex + 1}: ${bird.landing_time || "ابھی نہیں بیٹھا"}`
+    ).join("<br>");
 
     html += `
       <tr class="${row.allLanded ? "done" : "pending"}">
+        <td>${index + 1}</td>
         <td><strong>${escapeHtml(row.name)}</strong></td>
-        ${birdCells}
+        <td>${row.birds.length}</td>
+        <td>${times || "—"}</td>
         <td><strong>${formatDuration(row.total)}</strong></td>
-        <td>${row.birds.length - row.completed}</td>
+        <td>${row.allLanded ? "CLEAR" : `${row.birds.length - row.completed} باقی`}</td>
       </tr>
     `;
   });
