@@ -349,6 +349,35 @@ function updatePermissionView() {
   renderEntries();
 }
 
+function renderPublicContact(contactText) {
+  const box = $("contactLine");
+  if (!box) return;
+
+  const lines = String(contactText || "LAJPAL PIGEON CLUB").split(/\\r?\\n/);
+
+  box.innerHTML = lines.map((line) => {
+    const safeLine = escapeHtml(line);
+    const match = line.match(/\\+?\\d[\\d\\s()\\-]{6,}\\d/);
+
+    if (!match) return safeLine;
+
+    const rawNumber = match[0].trim();
+    const digits = rawNumber.replace(/\\D/g, "");
+    if (digits.length < 7) return safeLine;
+
+    const before = escapeHtml(line.slice(0, match.index));
+    const after = escapeHtml(line.slice(match.index + rawNumber.length));
+    const isWhatsApp = /whats.?app|واٹس.?ایپ|واٹس ایپ/i.test(line);
+
+    const href = isWhatsApp
+      ? `https://wa.me/${digits}`
+      : `tel:${rawNumber.replace(/[^+\\d]/g, "")}`;
+
+    const link = `<a href="${href}" ${isWhatsApp ? 'target="_blank" rel="noopener"' : ""} style="color:inherit;text-decoration:underline">${escapeHtml(rawNumber)}</a>`;
+    return before + link + after;
+  }).join("<br>");
+}
+
 async function loadBrandSettings() {
   if (!db) return;
 
@@ -374,8 +403,7 @@ async function loadBrandSettings() {
       : "";
   }).join("");
 
-  $("contactLine").textContent =
-    data?.contact_text || "LAJPAL PIGEON CLUB";
+  renderPublicContact(data?.contact_text || "LAJPAL PIGEON CLUB");
 
   if (activeRole === "main_admin") {
     $("photo1").value = imageUrls[0] || "";
