@@ -353,29 +353,14 @@ function renderPublicContact(contactText) {
   const box = $("contactLine");
   if (!box) return;
 
-  const lines = String(contactText || "LAJPAL PIGEON CLUB").split(/\\r?\\n/);
+  const value = String(contactText || "").trim();
+  if (!value) {
+    box.textContent = "LAJPAL PIGEON CLUB";
+    return;
+  }
 
-  box.innerHTML = lines.map((line) => {
-    const safeLine = escapeHtml(line);
-    const match = line.match(/\\+?\\d[\\d\\s()\\-]{6,}\\d/);
-
-    if (!match) return safeLine;
-
-    const rawNumber = match[0].trim();
-    const digits = rawNumber.replace(/\\D/g, "");
-    if (digits.length < 7) return safeLine;
-
-    const before = escapeHtml(line.slice(0, match.index));
-    const after = escapeHtml(line.slice(match.index + rawNumber.length));
-    const isWhatsApp = /whats.?app|واٹس.?ایپ|واٹس ایپ/i.test(line);
-
-    const href = isWhatsApp
-      ? `https://wa.me/${digits}`
-      : `tel:${rawNumber.replace(/[^+\\d]/g, "")}`;
-
-    const link = `<a href="${href}" ${isWhatsApp ? 'target="_blank" rel="noopener"' : ""} style="color:inherit;text-decoration:underline">${escapeHtml(rawNumber)}</a>`;
-    return before + link + after;
-  }).join("<br>");
+  // Keep the admin's line breaks visible on the public page.
+  box.textContent = value;
 }
 
 async function loadBrandSettings() {
@@ -383,12 +368,14 @@ async function loadBrandSettings() {
 
   const { data, error } = await db
     .from("club_settings")
-    .select("*")
+    .select("photo_urls, contact_text")
     .eq("id", 1)
     .maybeSingle();
 
   if (error) {
-    console.warn("Club settings:", error.message);
+    console.error("Could not load public club settings:", error.message);
+    // Keep the page usable and make the issue visible during troubleshooting.
+    renderPublicContact("رابطہ معلومات لوڈ نہیں ہو سکیں۔ براہِ کرم بعد میں دوبارہ دیکھیں۔");
     return;
   }
 
@@ -982,6 +969,7 @@ async function startApp() {
   $("assignBtn").addEventListener("click", assignTournamentRole);
 
   await refreshAuth();
+  await loadBrandSettings();
   await loadTournaments();
   setupRealtime();
 
